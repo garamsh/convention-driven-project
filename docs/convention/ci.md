@@ -38,12 +38,12 @@ This section states which names exist and what each owes, not the commands behin
 
 This section states which checks a change passes before it lands, and which run after.
 
-- **Before the merge, run lint, format, test and build over the parts the change reaches.** That run is the change's record, and once it is green the change waits on no wider run, unless it is one that passes the whole set first, below. Lint and format are never deferred.
+- **Before the merge, run the fast checks over the parts the change reaches**: lint, format, test and build. The slow ones wait for the run after the merge, and the project records which those are. That run before the merge is the change's record, and once it is green the change merges. Lint and format are never deferred.
 - **After merges, run the whole set on the default branch, and keep running it.** One run may cover several merged changes, but none is put off to the end of a piece of work: a failure found that late has every change since the last green run as a suspect.
 - **A failure there comes first.** Fix it, or revert what caused it, before new work on the part it broke. The project names who watches these runs and who repairs a failure.
 - **Release, deploy and tag only a commit the whole set passed on.**
-- **Some changes pass the whole set before they merge**: a change to a security boundary (authentication, authorization, cryptography, secrets, isolation), one that deletes or moves data, one that is hard to take back once shipped, and one applied directly to a running environment.
-- **Paths or labels select automatically** what a change reaches and whether it needs the whole set. A path nothing classifies gets the whole set.
+- **Some changes pass every check they reach, the slow ones included, before they merge**: a change to a security boundary (authentication, authorization, cryptography, secrets, isolation), one that deletes or moves data, one that is hard to take back once shipped, and one applied directly to a running environment.
+- **Paths or labels select automatically** what a change reaches and whether it is one of those changes. A path nothing classifies gets the whole set.
 
 ## Reuse
 
@@ -113,7 +113,7 @@ Replace `<lint-cmd>` and the rest with the project's actual commands (`npm run l
 - **Existing components**: search the GitHub Marketplace before writing inline `run:` blocks.
 - **Advisories**: for every third-party action, check the GitHub Advisory Database (`github.com/advisories?query=type%3Areviewed+ecosystem%3Aactions`) for the candidate version.
 - **Toolchain setup**: use the official setup action for the project's language; take its version and inputs from its own docs.
-- **Checks**: run the targets, not the commands inside them — `make ci` on the default branch and for a change that needs the whole set; for any other change, the same targets over the parts it reaches.
+- **Checks**: run the targets, not the commands inside them — `make ci` on the default branch and for a path nothing classifies; on a pull request, the same targets over the parts it reaches, the slow checks only where the change passes them before it merges.
 - **Artifacts**: use the artifact action.
 - **Permissions**: `permissions: read-all` at the workflow top; `write` granted per job.
 - **Secrets**: repo or environment secrets, OIDC for cloud deploys, `::add-mask::VALUE` for values derived from secrets.
